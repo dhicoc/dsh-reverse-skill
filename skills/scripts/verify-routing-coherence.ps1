@@ -21,23 +21,8 @@ if (-not $ScratchDir) {
 }
 New-Item -ItemType Directory -Force -Path $ScratchDir | Out-Null
 $fail = New-Object System.Collections.Generic.List[string]
-$na = New-Object System.Collections.Generic.List[string]
 function Ok($m) { Write-Host "[OK] $m" -ForegroundColor Green }
 function Bad($m) { Write-Host "[FAIL] $m" -ForegroundColor Red; [void]$fail.Add($m) }
-function Note($m) { Write-Host "[N/A] $m" -ForegroundColor Yellow; [void]$na.Add($m) }
-
-# 本仓库是 reverse-skill 的 dsh 封装：随包分发的只有 `skills/` 与 `CTF-Sandbox-Orchestrator/`
-# （见 README 目录结构、package.json files）。上游根目录的 RULES.md / RULES_zh.md / kali/ /
-# burp-mcp-full/ 等不在分发范围内；规则文档在这里放在 skills/ 下。
-# 所以：包根优先、skills/ 兜底；两者都没有才算缺。找不到时只对「本来就不随包」的产物给 N/A，
-# 并把 N/A 计入 summary 单独打印，不静默通过。
-function Resolve-PackDoc([string] $leaf) {
-    foreach ($root in @($packageRoot, $skillsRoot)) {
-        $p = Join-Path $root $leaf
-        if (Test-Path -LiteralPath $p -PathType Leaf) { return $p }
-    }
-    return $null
-}
 
 # --- 新事实源/产物检查（routing.json / benchmark / INDEX） ---
 $routingJson = Join-Path $skillsRoot 'config/routing.json'
@@ -150,10 +135,7 @@ foreach ($rel in $opsFiles) {
 $indexLines | Set-Content -LiteralPath (Join-Path $ScratchDir 'artifacts-index.txt') -Encoding UTF8
 
 # --- links from hubs (skills + RULES single source) ---
-# 路由技能按 agentskills.io 规范放在与 name 同名的目录里（skills/reverse-skill-router/），
-# 见 issue #21；其余 hub 文档仍直接位于 skills/ 下。
-$routerSkillRel = 'reverse-skill-router/SKILL.md'
-foreach ($hub in @('MASTER-ROUTING.md', $routerSkillRel, 'routing.md')) {
+foreach ($hub in @('MASTER-ROUTING.md', 'SKILL.md', 'routing.md')) {
     $t = Get-Content (Join-Path $skillsRoot $hub) -Raw -Encoding UTF8
     if ($t -match 'ops/scope-contract|ops\\scope-contract|case-init') { Ok "hub link scope in $hub" }
     else { Bad "hub $hub missing scope/case-init link" }
@@ -162,7 +144,7 @@ foreach ($hub in @('MASTER-ROUTING.md', $routerSkillRel, 'routing.md')) {
 }
 # research deposits must be reachable from hubs
 $hubAll = ''
-foreach ($hub in @('MASTER-ROUTING.md', $routerSkillRel, 'ops/README.md', 'routing.md')) {
+foreach ($hub in @('MASTER-ROUTING.md', 'SKILL.md', 'ops/README.md', 'routing.md')) {
     $hp = Join-Path $skillsRoot $hub
     if (Test-Path $hp) { $hubAll += (Get-Content $hp -Raw -Encoding UTF8) }
 }
@@ -172,19 +154,11 @@ foreach ($n in @('community-security-skills', 'skill-supply-chain', 're-agent-wo
 }
 
 # RULES.md / RULES_zh.md MUST gate case-init/scope before ACT (injection + CRITICAL + chain)
-$rulesEn = Resolve-PackDoc 'RULES.md'
-$rulesZh = Resolve-PackDoc 'RULES_zh.md'
-foreach ($pair in @(@('RULES.md', $rulesEn), @('RULES_zh.md', $rulesZh))) {
-    $name = $pair[0]
-    $rp = $pair[1]
-    if (-not $rp) {
-        if ($name -eq 'RULES_zh.md') {
-            Note "$name not shipped (this port keeps one client-neutral rulebook at skills/RULES.md)"
-        } else {
-            Bad "missing $name (searched package root and skills/)"
-        }
-        continue
-    }
+$rulesEn = Join-Path $packageRoot 'RULES.md'
+$rulesZh = Join-Path $packageRoot 'RULES_zh.md'
+foreach ($rp in @($rulesEn, $rulesZh)) {
+    $name = Split-Path $rp -Leaf
+    if (-not (Test-Path -LiteralPath $rp)) { Bad "missing $name"; continue }
     $rt = Get-Content -LiteralPath $rp -Raw -Encoding UTF8
     if ($rt -match 'case-init' -and ($rt -match 'scope-contract|scope\.md|network_profile')) {
         Ok "$name has case-init/scope gate"
@@ -395,7 +369,7 @@ if ((Test-Path (Join-Path $defaultCaseRoot 'scope.md')) -and
 }
 
 # ghost dsl
-foreach ($rel in @($routerSkillRel, 'routing.md', 'MASTER-ROUTING.md', 'scripts\master-route.ps1')) {
+foreach ($rel in @('SKILL.md', 'routing.md', 'MASTER-ROUTING.md', 'scripts\master-route.ps1')) {
     $p = Join-Path $skillsRoot $rel
     if (-not (Test-Path $p)) { continue }
     $t = Get-Content $p -Raw -Encoding UTF8
@@ -431,9 +405,7 @@ if (Test-Path -LiteralPath $kaliManifest) {
         Ok "kali-only capability: $missing"
     }
 } else {
-    # kali/ 是上游的 Linux 分发目录，不在本 dsh 封装的分发范围内（package.json files: lib, skills,
-    # CTF-Sandbox-Orchestrator）。缺它不是缺陷；但要在 summary 里显式记一条 N/A，不能静默跳过。
-    Note 'kali bootstrap-manifest.json not shipped (kali/ is upstream-only, outside this port''s files list)'
+    Bad 'kali bootstrap-manifest.json missing'
 }
 
 # --- supply-chain pin gate: auto-install download sources MUST be pinned ---
@@ -504,7 +476,7 @@ if (Test-Path -LiteralPath $transitionContract) {
     if ($transitionText -like "*decision_delta*" -and $transitionText -like "*carry_forward_refs*") { Ok "timeline transition has delta-by-reference contract" } else { Bad "timeline transition missing delta-by-reference contract" }
     if ($transitionText -like "*authoritative state*" -and $transitionText -like "*MUST NOT*" -and $transitionText -like "*genuine decision boundary*") { Ok "timeline contract forbids unchanged context re-materialization" } else { Bad "timeline contract missing unchanged-context boundary" }
 } else { Bad "timeline-workitem.md missing" }
-$masterSkillText = Get-Content -LiteralPath (Join-Path $skillsRoot 'reverse-skill-router/SKILL.md') -Raw -Encoding UTF8
+$masterSkillText = Get-Content -LiteralPath (Join-Path $PackageRoot "skills/SKILL.md") -Raw -Encoding UTF8
 if ($masterSkillText -like "*genuine decision boundary*" -and $masterSkillText -like "*decision_delta*" -and $masterSkillText -like "*carry_forward_refs*") { Ok "master skill gates menus on genuine decisions" } else { Bad "master skill missing genuine decision boundary contract" }
 $routingText = Get-Content -LiteralPath (Join-Path $PackageRoot "skills/routing.md") -Raw -Encoding UTF8
 if ($routingText -like "*genuine decision boundary*" -and $routingText -notlike "*Always provide a next-step menu*") { Ok "routing ambiguity path no longer forces unconditional menu" } else { Bad "routing still forces unconditional next-step menu" }
@@ -541,11 +513,11 @@ if (Test-Path -LiteralPath $wf77) {
     if ($wfText -like "*analysis-decision-framework*") { Ok "re-agent-workflow hooks ADF" } else { Bad "re-agent-workflow missing ADF hook" }
     if ($wfText -like "*analysis-blindspot-cookbook*") { Ok "re-agent-workflow hooks blindspot cookbook" } else { Bad "re-agent-workflow missing blindspot cookbook hook" }
 } else { Bad "re-agent-workflow.md missing" }
-$rules77 = Resolve-PackDoc 'RULES.md'
-if ($rules77) {
+$rules77 = Join-Path $PackageRoot "RULES.md"
+if (Test-Path -LiteralPath $rules77) {
     $rulesText = Get-Content -LiteralPath $rules77 -Raw -Encoding UTF8
     if ($rulesText -like "*analysis-decision-framework*") { Ok "RULES.md hooks ADF" } else { Bad "RULES.md missing ADF hook" }
-} else { Bad "RULES.md missing (searched package root and skills/)" }
+} else { Bad "RULES.md missing" }
 
 # Issue #77 batch 2 — blindspot cookbook anchors
 $bsc = Join-Path $PackageRoot "skills/ops/analysis-blindspot-cookbook.md"
@@ -566,11 +538,6 @@ if (Test-Path -LiteralPath $bsc) {
 }
 
 Write-Host "Scratch=$ScratchDir"
-if ($na.Count -gt 0) {
-    Write-Host ("NOT-APPLICABLE {0}" -f $na.Count) -ForegroundColor Yellow
-    $na | ForEach-Object { Write-Host " - $_" -ForegroundColor Yellow }
-    $na | Set-Content (Join-Path $ScratchDir 'not-applicable.txt') -Encoding UTF8
-}
 if ($fail.Count -gt 0) {
     Write-Host ("FAILED {0}" -f $fail.Count) -ForegroundColor Red
     $fail | ForEach-Object { Write-Host " - $_" }

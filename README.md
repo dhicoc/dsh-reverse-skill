@@ -45,7 +45,7 @@
 dsh-reverse-skill/
 ├── src/
 │   └── index.ts                 # 数据驱动的 Cordis 插件：递归扫描并注册全部 SKILL.md
-├── skills/                      # 46 个领域技能（上游 skills/ 复制）
+├── skills/                      # 43 个领域技能（上游 skills/ 复制）
 │   ├── reverse-skill-router/
 │   │   └── SKILL.md             # 路由技能（上游 skills/SKILL.md；见下）
 │   ├── pentest-tools/           # 含嵌套子技能 src-hunter 等
