@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -27,9 +27,31 @@ const fixtures = [
     content:
       '---\nname: __plugin-smoke-block\ndescription: |\n  block scalar line one\n  block scalar line two\nuser-invocable: false\n---\nBlock fixture content.\n',
   },
+  {
+    name: '__plugin-smoke-folded',
+    dir: join(skillsRoot, '__plugin-smoke-folded'),
+    // `>` folded scalar: single newlines fold to spaces, blank lines stay as
+    // paragraph breaks. The `|-` chomping variant is also exercised.
+    content:
+      '---\nname: __plugin-smoke-folded\ndescription: >-\n  folded line one\n  folded line two\n\n  second paragraph\n---\nFolded fixture content.\n',
+  },
 ]
 
-const BUNDLED_SKILLS = 88
+// Count the bundled SKILL.md files from disk instead of hardcoding a number:
+// upstream adds/removes skills over time, and a stale literal would make the
+// count assertions fail (or worse, pass while the pack silently shrank).
+async function countSkills(dir) {
+  let n = 0
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name)
+    if (e.isDirectory()) n += await countSkills(p)
+    else if (e.name === 'SKILL.md') n += 1
+  }
+  return n
+}
+const BUNDLED_SKILLS =
+  (await countSkills(join(packageRoot, 'skills'))) +
+  (await countSkills(join(packageRoot, 'CTF-Sandbox-Orchestrator')))
 const FIXTURES = fixtures.length
 
 async function main() {
@@ -118,6 +140,14 @@ async function main() {
       bundled.every((c) => c.description.trim() !== '|' && c.description.trim().length > 0),
       'every bundled skill must carry a parsed description (no raw "|" left by a block scalar)',
     )
+    // Quality floor: a description reduced to punctuation/whitespace cannot
+    // route anything. Threshold 10 is deliberately loose — the shortest real
+    // bundled description is ~38 chars — so it only catches genuinely broken
+    // frontmatter without rejecting terse-but-valid upstream content.
+    assert.ok(
+      bundled.every((c) => c.description.replace(/[\s\p{P}\p{S}]/gu, '').length >= 10),
+      'every bundled description must have >=10 substantive characters (not just punctuation)',
+    )
 
     // --- fixture assertions ---
     const bom = candidates.find((c) => c.name === '__plugin-smoke-bom')
@@ -140,6 +170,16 @@ async function main() {
     assert.equal(block.invocation.userInvocable, false, 'keys following a block scalar must still be parsed')
     const blockDefinition = await provider.get(block)
     assert.equal(blockDefinition.content.trim(), 'Block fixture content.', 'block-scalar fixture body must load')
+
+    const folded = candidates.find((c) => c.name === '__plugin-smoke-folded')
+    assert.ok(folded, 'scanner must discover a folded-scalar fixture')
+    assert.equal(
+      folded.description,
+      'folded line one folded line two\nsecond paragraph',
+      'a >- folded scalar must fold newlines to spaces but keep paragraph breaks',
+    )
+    const foldedDefinition = await provider.get(folded)
+    assert.equal(foldedDefinition.content.trim(), 'Folded fixture content.', 'folded-scalar fixture body must load')
 
     assert.equal(invalidated, 0, 'the provider must not call control.invalidate(); the catalog is immutable')
 

@@ -124,7 +124,20 @@ function readBlockScalar(
     return { value: text.join('\n').trim(), next: i }
   }
   // Folded: single newlines become spaces, blank lines stay as paragraph breaks.
-  const folded = text.map((l, idx) => (l === '' ? '\n' : idx === 0 ? l : ` ${l}`)).join('')
+  // A line directly after a blank starts a new paragraph and must NOT get the
+  // folding space (otherwise `second paragraph` renders as `\n second...`).
+  const parts: string[] = []
+  let afterBlank = true
+  for (const l of text) {
+    if (l === '') {
+      parts.push('\n')
+      afterBlank = true
+    } else {
+      parts.push(afterBlank ? l : ` ${l}`)
+      afterBlank = false
+    }
+  }
+  const folded = parts.join('')
   return { value: folded.replace(/\n{3,}/g, '\n\n').trim(), next: i }
 }
 

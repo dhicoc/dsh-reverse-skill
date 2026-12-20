@@ -1,0 +1,42 @@
+name: CI
+
+# The published artifact is lib/index.js + the bundled skills/ trees. Building
+# and running _selftest.mjs covers: tsc compile, provider registration, the
+# dynamically-counted SKILL.md catalog, BOM/block-scalar frontmatter parsing,
+# cancellation, unique names, non-empty descriptions, and get() on every skill.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # No runtime deps needed for the selftest (typescript is the only devDep);
+      # npm ci keeps the lockfile authoritative.
+      - run: npm ci
+      - run: npm test
+
+  manifest:
+    # Cheap static gate: the compatibility metadata must stay coherent so the
+    # DSH compatibility gate never skips the bundle again (see issue #9 / note
+    # 2026-12-13-dsh-030-compat.md).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate compatibility metadata
+        run: npm run check:compat
