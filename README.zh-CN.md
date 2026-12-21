@@ -133,7 +133,7 @@ npm run build        # tsc → 生成 lib/ 与 lib/types/
 "main": "lib/index.js",
 "types": "lib/types/index.d.ts",
 "peerDependencies": {
-  "@deepseek-ai/cordis": "~4.0.4 || ~4.2.0",
+  "@deepseek-ai/cordis": "~4.0.4 || ~4.1.0 || ~4.2.0",
   "@deepseek-ai/dsh-skill": "^0.2.0-rc.2 || ^0.3.0-rc.1"
 }
 ```
@@ -150,7 +150,7 @@ npm run build        # tsc → 生成 lib/ 与 lib/types/
 | 0.2.2-rc.3 | ✅ compatible | |
 | 0.3.0-rc.1 | ✅ compatible | peer 已覆盖 0.3 线（issue #9 修复） |
 
-对应 peer：cordis `~4.0.4 || ~4.2.0`、dsh-skill `^0.2.0-rc.2 || ^0.3.0-rc.1`、`engines.dsh >=0.1.7-rc.2`。新版本 DSH 发布后先跑一次 `npm test`，确认 provider 契约仍成立再更新此表。
+对应 peer：cordis `~4.0.4 || ~4.1.0 || ~4.2.0`、dsh-skill `^0.2.0-rc.2 || ^0.3.0-rc.1`、`engines.dsh >=0.1.7-rc.2`。新版本 DSH 发布后先跑一次 `npm test`，确认 provider 契约仍成立再更新此表。
 
 ### （可选）非插件回退：直接当 preset 用
 

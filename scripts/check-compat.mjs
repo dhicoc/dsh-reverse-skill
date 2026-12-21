@@ -29,6 +29,7 @@ req(/0\.2\.0-rc\.2/.test(skillPeer), 'peer dsh-skill must cover the 0.2 line')
 req(/0\.3\.0-rc\.1/.test(skillPeer), 'peer dsh-skill must cover the 0.3 line')
 const cordisPeer = pkg.peerDependencies?.['@deepseek-ai/cordis'] || ''
 req(/4\.0\.4/.test(cordisPeer), 'peer cordis must cover the 4.0 line')
+req(/4\.1\.0/.test(cordisPeer), 'peer cordis must cover the 4.1 line used by DSH 0.2.2-rc.3')
 req(/4\.2\.0/.test(cordisPeer), 'peer cordis must cover the 4.2 line used by DSH 0.3')
 req(/>=0\.1\.7-rc\.2/.test(pkg.engines?.dsh || ''), 'engines.dsh floor missing')
 
