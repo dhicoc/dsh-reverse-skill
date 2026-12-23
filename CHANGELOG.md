@@ -5,8 +5,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-- Phase 3 maintenance: broadened optional cordis peer, bidirectional compatibility
-  metadata checks, routing single-source-of-truth CI check, governance docs.
+## [1.3.2] - 2026-12-23
+
+### Added
+- English `README.md` restored with install commands, GitHub-only explanation,
+  verified DSH version matrix, and upgrade/rollback instructions.
+- Issue Forms (compatibility, bug report), PR template, semantic labels, and
+  automated `dsh-plugin-hub` report triage.
+- Weekly `compat-radar.yml` workflow and automated `release.yml`.
+- `check-compat` bidirectional validation (dshReleases vs engines.dsh floor and
+  both README matrices); `routing.json` single-source-of-truth CI check.
+- Governance docs: `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`,
+  `docs/compatibility.md`, `docs/troubleshooting.md`, `docs/distribution-research.md`.
+- Dependabot (`github-actions`) and full commit SHA pinning for all Actions.
+
+### Changed
+- `@deepseek-ai/cordis` peer broadened to `>=4.0.4 <5.0.0` and marked optional
+  (type-only import).
+- CI Node matrix `[20, 22, 24]`; added `compat-upper-bound` and `skills-checks`
+  jobs; enforced committed `lib/` sync.
+- Fixed numeric drift in `DISCLOSURE` (87→88), `README.zh-CN.md` (star badge,
+  install tag), `_selftest.mjs` and `.npmignore` comments; `LICENSE` credits
+  the DSH adapter layer.
 
 ## [1.3.1] - 2026-12-22
 
@@ -38,7 +58,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - Upstream sync to `b972ad0`, 88 bundled SKILL.md documents.
 
-[Unreleased]: https://github.com/dhicoc/dsh-reverse-skill/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/dhicoc/dsh-reverse-skill/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/dhicoc/dsh-reverse-skill/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/dhicoc/dsh-reverse-skill/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/dhicoc/dsh-reverse-skill/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/dhicoc/dsh-reverse-skill/compare/v1.2.1...v1.2.2
