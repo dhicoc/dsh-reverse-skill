@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 const packageRoot = dirname(fileURLToPath(import.meta.url))
 const skillsRoot = join(packageRoot, 'skills')
 
-// Two temporary fixtures live under skills/ while the test runs and are removed in the
+// Three temporary fixtures live under skills/ while the test runs and are removed in the
 // finally block. Both exercise frontmatter robustness — the part of the scanner that
 // upstream content keeps tripping over:
 //   __plugin-smoke-bom   -> UTF-8 BOM + CRLF; must not be silently skipped

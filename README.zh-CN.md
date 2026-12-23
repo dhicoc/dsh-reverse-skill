@@ -20,13 +20,13 @@
 > 安装（固定版本，推荐用于可复现环境）：
 >
 > ```bash
-> dsh plugin add github:dhicoc/dsh-reverse-skill#v1.2.2
+> dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
 > ```
 >
 > 升级 / 降级 = 用目标 tag 重跑一次安装命令。可用 tag 见 [Releases](https://github.com/dhicoc/dsh-reverse-skill/releases)。
 
 > **reverse-skill 的完整 DeepSeek Harness（dsh）插件版。**
-> 把上游 [`zhaoxuya520/reverse-skill`](https://github.com/zhaoxuya520/reverse-skill)（27k★，MIT）全部 **88 个 SKILL.md** 原样封装成一个 dsh Cordis 插件，随包分发、随插件加载，无需手动维护候选清单。
+> 把上游 [`zhaoxuya520/reverse-skill`](https://github.com/zhaoxuya520/reverse-skill)（[![stars](https://img.shields.io/github/stars/zhaoxuya520/reverse-skill)](https://github.com/zhaoxuya520/reverse-skill)，MIT）全部 **88 个 SKILL.md** 原样封装成一个 dsh Cordis 插件，随包分发、随插件加载，无需手动维护候选清单。
 
 ---
 
@@ -45,7 +45,7 @@
 dsh-reverse-skill/
 ├── src/
 │   └── index.ts                 # 数据驱动的 Cordis 插件：递归扫描并注册全部 SKILL.md
-├── skills/                      # 43 个领域技能（上游 skills/ 复制）
+├── skills/                      # 46 个领域技能（上游 skills/ 复制；全部 88 = 46 + CTF 42）
 │   ├── reverse-skill-router/
 │   │   └── SKILL.md             # 路由技能（上游 skills/SKILL.md；见下）
 │   ├── pentest-tools/           # 含嵌套子技能 src-hunter 等
@@ -73,7 +73,7 @@ dsh-reverse-skill/
 dsh plugin add github:dhicoc/dsh-reverse-skill
 
 # 固定到某个 release tag（可复现，推荐）
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.2.2
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
 ```
 
 需要指定 profile 时加 `--profile <name>`（浏览器 UI 通常是 `web`；桌面端由 Electron 管理 `desktop`，请用应用自带的插件管理器）。
@@ -94,7 +94,7 @@ GitHub 分发没有 registry 的 `latest` 概念，版本就是 tag：
 
 ```bash
 # 升级到新 release
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.2.2
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
 # 回滚
 dsh plugin add github:dhicoc/dsh-reverse-skill#v1.2.0
 # 跟随 main 最新提交

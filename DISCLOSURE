@@ -2,14 +2,14 @@ DISCLOSURE
 
 Package:  @dhicoc/dsh-reverse-skill
 Purpose:  DeepSeek Harness (dsh) plugin that packages the upstream reverse-skill
-          skill pack (87 SKILL.md documents) as a Cordis skill provider.
+          skill pack (currently 88 SKILL.md documents) as a Cordis skill provider.
 Upstream: https://github.com/zhaoxuya520/reverse-skill (MIT)
 
 1. NATURE OF THE CONTENT
 
 This package is a documentation-and-reference distribution. It contains:
 
-  - 87 SKILL.md instruction documents covering reverse engineering,
+  - 88 SKILL.md instruction documents covering reverse engineering,
     penetration testing, CTF, binary / firmware / mobile / JavaScript
     analysis, malware analysis, threat intelligence and exploit-chain
     reasoning;

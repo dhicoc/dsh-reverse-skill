@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22]
+        node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +27,29 @@ jobs:
       # npm ci keeps the lockfile authoritative.
       - run: npm ci
       - run: npm test
+      # GitHub installs consume the committed lib/ directly; a source edit
+      # without a rebuilt lib/ would pass npm test locally but ship stale code.
+      - name: Ensure committed lib/ matches src/
+        run: |
+          git diff --exit-code lib/ || {
+            echo "::error::lib/ is out of sync with src/. Run 'npm run build' and commit lib/."
+            exit 1
+          }
+
+  compat-upper-bound:
+    # Dev deps pin the oldest supported seam (cordis ~4.0.4, dsh-skill ^0.2.0-rc.2).
+    # Also compile and self-test against the widest declared peer upper bound so
+    # a breaking type/seam change is caught before a user upgrades DSH.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Install upper-bound peer versions (no-save)
+        run: npm install --no-save '@deepseek-ai/cordis@~4.2.0' '@deepseek-ai/dsh-skill@^0.3.0-rc.1'
+      - run: npm run build && node scripts/check-compat.mjs && node _selftest.mjs
 
   manifest:
     # Cheap static gate: the compatibility metadata must stay coherent so the

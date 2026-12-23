@@ -1,7 +1,9 @@
-# Source / build / dev only — keep these OUT of the npm tarball.
+# Historical npm packaging ignore list. This repository distributes via GitHub
+# only (npm.org is permanently unsupported — see README.md); the file is kept
+# solely so a local `npm pack` produces a sane tarball with lib/ included.
 # NOTE: a .npmignore is present so npm uses THIS file (not .gitignore) to decide
-# package contents. .gitignore excludes lib/ (build output) from git, but the
-# published package MUST ship lib/ — so lib/ is deliberately absent from this list.
+# package contents. .gitignore does NOT exclude lib/ (build output is committed
+# to git for GitHub installs), and lib/ is deliberately absent from this list.
 src
 *.tsbuildinfo
 tsconfig.json
