@@ -76,7 +76,7 @@ compatibility issue before widening the range yourself.
 | 0.2.2-rc.3 | ✅ compatible | |
 | 0.3.0-rc.1 | ✅ compatible | peer covers 0.3 line (issue #9 fix) |
 
-Peers: cordis `~4.0.4 || ~4.1.0 || ~4.2.0`, dsh-skill
+Peers: cordis `>=4.0.4 <5.0.0` (optional, type-only import), dsh-skill
 `^0.2.0-rc.2 || ^0.3.0-rc.1`, `engines.dsh >=0.1.7-rc.2`.
 
 ### Skill content language
