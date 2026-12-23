@@ -16,12 +16,12 @@ jobs:
   radar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Check declared peer ranges against npm latest
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
             const { execFileSync } = require('node:child_process')
@@ -47,7 +47,13 @@ jobs:
                   return maj === 0 && min === cMin && pat >= cPat
                 }
                 const floor = s.match(/^>=(\d+)\.(\d+)\.(\d+)/)
-                if (floor) return maj > +floor[1] || (maj === +floor[1] && (min > +floor[2] || (min === +floor[2] && pat >= +floor[3])))
+                if (floor) {
+                  const aboveFloor = maj > +floor[1] || (maj === +floor[1] && (min > +floor[2] || (min === +floor[2] && pat >= +floor[3])))
+                  if (!aboveFloor) return false
+                  const ceil = s.match(/<(\d+)\.(\d+)\.(\d+)/)
+                  if (ceil) return maj < +ceil[1] || (maj === +ceil[1] && (min < +ceil[2] || (min === +ceil[2] && pat < +ceil[3])))
+                  return true
+                }
                 return false
               })
             }

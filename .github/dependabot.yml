@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Only github-actions: npm devDependencies are intentionally pinned to the
+  # oldest supported seam (~4.0.4 / ^0.2.0-rc.2) and auto-bumping them would
+  # break the lower-bound CI guarantee.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]
