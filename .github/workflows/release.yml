@@ -1,0 +1,43 @@
+name: Release
+
+# GitHub-only distribution: tag push creates a consistent Release with the
+# exact install command and a short note on why npm is unsupported.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Verify tag matches package.json version
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::tag ($tag) != package.json version ($pkg)"
+            exit 1
+          fi
+      - run: npm test
+      - name: Create Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME}"
+          gh release create "$tag" --title "$tag" --generate-notes
+          gh release edit "$tag" --notes "$(gh release view "$tag" --json body --jq .body)
+
+          ---
+          Install: \`dsh plugin add github:dhicoc/dsh-reverse-skill#${tag}\`
+
+          Distribution is GitHub-only; npm.org is unsupported (see README.md)."

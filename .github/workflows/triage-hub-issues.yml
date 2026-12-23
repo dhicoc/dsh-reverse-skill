@@ -1,0 +1,64 @@
+name: Triage hub issues
+
+# dsh-plugin-hub used to report the bare npm spec (@dhicoc/dsh-reverse-skill),
+# which is permanently unsupported. Those reports are all the same root cause.
+# Match tightly so a genuine GitHub-install failure is never auto-closed.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Classify and respond
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue
+            const title = issue.title || ''
+            const body = issue.body || ''
+            const isHub = title.startsWith('[dsh-plugin.org | dsh-plugin-hub]')
+            if (!isHub) return
+
+            const mentionsBareNpm = body.includes('@dhicoc/dsh-reverse-skill')
+            const mentionsGithubSpec = body.includes('github:dhicoc/dsh-reverse-skill')
+
+            if (mentionsBareNpm && !mentionsGithubSpec) {
+              const pkg = require('./package.json')
+              const tag = `v${pkg.version}`
+              const install = `dsh plugin add github:dhicoc/dsh-reverse-skill#${tag}`
+              const comment = [
+                'This report uses the legacy bare npm spec `@dhicoc/dsh-reverse-skill`, which is permanently unsupported (npm.org holds only 1.0.x with an incompatible peer; new releases are blocked by dual-use scanning).',
+                '',
+                'This repository distributes via GitHub only. Install with:',
+                '',
+                '```bash',
+                install,
+                '```',
+                '',
+                'See [README.md](../../README.md#install) and [README.zh-CN.md](../../README.zh-CN.md#安装插件形态github-通道) for details. Closing as duplicate of the known distribution-channel issue.'
+              ].join('\n')
+              await github.rest.issues.addLabels({
+                ...context.repo, issue_number: issue.number,
+                labels: ['hub', 'distribution', 'duplicate']
+              })
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: issue.number, body: comment
+              })
+              await github.rest.issues.update({
+                ...context.repo, issue_number: issue.number,
+                state: 'closed', state_reason: 'not_planned'
+              })
+            } else {
+              // GitHub spec present (or not the bare npm case): maintainer looks.
+              await github.rest.issues.addLabels({
+                ...context.repo, issue_number: issue.number,
+                labels: ['hub', 'compat']
+              })
+            }

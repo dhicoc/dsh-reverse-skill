@@ -1,0 +1,49 @@
+name: Compatibility report
+description: Report a DSH / cordis / Node version compatibility problem
+title: "[compat] "
+labels: ["compat"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check [README.md](../../README.md#verified-dsh-versions)
+        for the verified DSH version matrix first.
+  - type: input
+    id: dsh_version
+    attributes:
+      label: DSH version
+      description: Output of `dsh --version` or the app About screen
+      placeholder: "0.3.0-rc.1"
+    validations:
+      required: true
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Plugin version / install source
+      placeholder: "github:dhicoc/dsh-reverse-skill#v1.3.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Profile
+      options:
+        - desktop
+        - web
+        - other
+    validations:
+      required: true
+  - type: input
+    id: node_version
+    attributes:
+      label: Node version
+      placeholder: "v24.21.0"
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Exact error output
+      render: shell
+    validations:
+      required: true

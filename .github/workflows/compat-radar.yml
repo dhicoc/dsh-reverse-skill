@@ -1,0 +1,88 @@
+name: Compat radar
+
+# Weekly check for new @deepseek-ai/dsh-skill and @deepseek-ai/cordis releases.
+# Opens or updates ONE tracking issue when a version lands outside the declared
+# peer ranges, so compatibility drift is caught before a user reports it.
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check declared peer ranges against npm latest
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { execFileSync } = require('node:child_process')
+            const pkg = require('./package.json')
+            const peers = pkg.peerDependencies
+            const npmView = (name) => JSON.parse(
+              execFileSync('npm', ['view', name, 'versions', '--json'], { encoding: 'utf8' })
+            )
+            // Minimal range check for the "~x.y.z || ^x.y.z" / ">=x.y.z" forms
+            // used in this package, avoiding an extra devDependency.
+            const satisfies = (ver, range) => {
+              const m = String(ver).match(/^(\d+)\.(\d+)\.(\d+)/)
+              if (!m) return false
+              const [maj, min, pat] = [+m[1], +m[2], +m[3]]
+              return range.split('||').some(arm => {
+                const s = arm.trim()
+                const tilde = s.match(/^~(\d+)\.(\d+)\.(\d+)/)
+                if (tilde) return maj === +tilde[1] && min === +tilde[2] && pat >= +tilde[3]
+                const caret = s.match(/^\^(\d+)\.(\d+)\.(\d+)/)
+                if (caret) {
+                  const [cMaj, cMin, cPat] = [+caret[1], +caret[2], +caret[3]]
+                  if (cMaj > 0) return maj === cMaj && (min > cMin || (min === cMin && pat >= cPat))
+                  return maj === 0 && min === cMin && pat >= cPat
+                }
+                const floor = s.match(/^>=(\d+)\.(\d+)\.(\d+)/)
+                if (floor) return maj > +floor[1] || (maj === +floor[1] && (min > +floor[2] || (min === +floor[2] && pat >= +floor[3])))
+                return false
+              })
+            }
+            const targets = [
+              { name: '@deepseek-ai/dsh-skill', range: peers['@deepseek-ai/dsh-skill'] },
+              { name: '@deepseek-ai/cordis', range: peers['@deepseek-ai/cordis'] },
+            ]
+            const uncovered = []
+            for (const t of targets) {
+              const versions = npmView(t.name)
+              const latest = versions[versions.length - 1]
+              const inRange = satisfies(latest, t.range)
+              core.info(`${t.name}: latest=${latest} range=${t.range} covered=${inRange}`)
+              if (!inRange) uncovered.push(`${t.name}@${latest} (declared: ${t.range})`)
+            }
+            if (uncovered.length === 0) return
+
+            const title = '[compat-radar] New upstream versions outside declared peer ranges'
+            const body = [
+              'The weekly compatibility radar found new upstream versions outside `package.json#peerDependencies`:',
+              '',
+              ...uncovered.map(v => `- ${v}`),
+              '',
+              'Next steps: run `npm run check:compat`, test the new seam with `npm install --no-save` + `npm test`, and update `dshReleases` / peer ranges / README version matrix if compatible.'
+            ].join('\n')
+            const { data: issues } = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', labels: 'compat', per_page: 100
+            })
+            const existing = issues.find(i => i.title === title && i.user.type === 'Bot')
+            if (existing) {
+              await github.rest.issues.update({ ...context.repo, issue_number: existing.number, body })
+              core.info(`Updated existing radar issue #${existing.number}`)
+            } else {
+              const created = await github.rest.issues.create({
+                ...context.repo, title, body, labels: ['compat']
+              })
+              core.info(`Created radar issue #${created.data.number}`)
+            }

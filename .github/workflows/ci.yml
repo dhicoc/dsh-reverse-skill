@@ -63,3 +63,35 @@ jobs:
           node-version: 20
       - name: Validate compatibility metadata
         run: npm run check:compat
+
+  skills-checks:
+    # Existing upstream test suite. Only the checks that pass cleanly on this
+    # DSH-packaged tree are mandatory; the rest observe for one cycle so
+    # upstream-only artifacts (RULES.md, upstream docs/) do not create noise.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Python unit tests (verify-doc-links)
+        run: python3 -m unittest discover -s skills/scripts/tests
+      - name: Skill name uniqueness
+        shell: pwsh
+        run: ./skills/scripts/test-skill-name-uniqueness.ps1
+      - name: Routing benchmark (observe)
+        continue-on-error: true
+        run: bash skills/scripts/test-routing.sh
+      - name: Doc links (observe)
+        continue-on-error: true
+        run: python3 skills/scripts/verify-doc-links.py
+      - name: Repository security (observe)
+        continue-on-error: true
+        run: python3 skills/scripts/verify-repository-security.py
+      - name: Routing coherence (observe)
+        continue-on-error: true
+        shell: pwsh
+        run: ./skills/scripts/verify-routing-coherence.ps1
