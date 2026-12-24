@@ -20,7 +20,7 @@
 > 安装（固定版本，推荐用于可复现环境）：
 >
 > ```bash
-> dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
+> dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.2
 > ```
 >
 > 升级 / 降级 = 用目标 tag 重跑一次安装命令。可用 tag 见 [Releases](https://github.com/dhicoc/dsh-reverse-skill/releases)。
@@ -73,7 +73,7 @@ dsh-reverse-skill/
 dsh plugin add github:dhicoc/dsh-reverse-skill
 
 # 固定到某个 release tag（可复现，推荐）
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.2
 ```
 
 需要指定 profile 时加 `--profile <name>`（浏览器 UI 通常是 `web`；桌面端由 Electron 管理 `desktop`，请用应用自带的插件管理器）。
@@ -94,7 +94,7 @@ GitHub 分发没有 registry 的 `latest` 概念，版本就是 tag：
 
 ```bash
 # 升级到新 release
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.2
 # 回滚
 dsh plugin add github:dhicoc/dsh-reverse-skill#v1.2.0
 # 跟随 main 最新提交
@@ -133,7 +133,7 @@ npm run build        # tsc → 生成 lib/ 与 lib/types/
 "main": "lib/index.js",
 "types": "lib/types/index.d.ts",
 "peerDependencies": {
-  "@deepseek-ai/cordis": "~4.0.4 || ~4.1.0 || ~4.2.0",
+  "@deepseek-ai/cordis": ">=4.0.4 <5.0.0",
   "@deepseek-ai/dsh-skill": "^0.2.0-rc.2 || ^0.3.0-rc.1"
 }
 ```

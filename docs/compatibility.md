@@ -29,6 +29,8 @@ npm ci   # restore devDependencies
 If all pass, add the new DSH version to `dshReleases` and both README matrices,
 bump the plugin version, and tag `v*`.
 
+Note: `engines.dsh` (`>=0.1.7-rc.2`) and `dsh-skill` peer (`^0.3.0-rc.1`) already admit DSH 0.3.0-rc.x patches such as `0.3.0-rc.4` (verified by installing `v1.3.2` into a DSH 0.3.0-rc.4 desktop profile). `dshReleases` stays the explicit list of releases individually verified with `check:compat`.
+
 ## Automated radar
 
 `.github/workflows/compat-radar.yml` runs weekly and on `workflow_dispatch`;

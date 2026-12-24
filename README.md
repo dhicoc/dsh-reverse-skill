@@ -23,7 +23,7 @@ step is needed on install.
 dsh plugin add github:dhicoc/dsh-reverse-skill
 
 # Pin a release tag (reproducible, recommended)
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.2
 ```
 
 Add `--profile <name>` for a specific profile (usually `web` for the browser UI;
@@ -44,7 +44,7 @@ GitHub distribution has no `latest` dist-tag — the version is the tag:
 
 ```bash
 # Upgrade to a release
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.2
 # Roll back
 dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.0
 # Track main

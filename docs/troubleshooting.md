@@ -6,10 +6,10 @@ npm.org is permanently unsupported for this package (only legacy 1.0.2–1.0.5
 exist, with an incompatible peer). Install from GitHub:
 
 ```bash
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.2
 ```
 
-Replace `v1.3.1` with the latest tag from [Releases](https://github.com/dhicoc/dsh-reverse-skill/releases).
+Replace `v1.3.2` with the latest tag from [Releases](https://github.com/dhicoc/dsh-reverse-skill/releases).
 
 ## Bundle skipped / compatibility gate
 
@@ -35,7 +35,7 @@ See [compatibility.md](compatibility.md) for the verification procedure.
 Re-run the install command with the target tag — no uninstall needed:
 
 ```bash
-dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.1   # upgrade
+dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.2   # upgrade
 dsh plugin add github:dhicoc/dsh-reverse-skill#v1.3.0   # rollback
 dsh plugin add github:dhicoc/dsh-reverse-skill          # track main
 ```
